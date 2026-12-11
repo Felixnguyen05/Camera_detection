@@ -1,7 +1,9 @@
-# src/train.py regenerates 'path' as an ABSOLUTE path on your machine.
+# src/train.py regenerates this file (absolute 'path', names from config/classes.json).
 path: .
 train: images/train
 val: images/val
 names:
-  0: Speaker
-  1: Electronic Module
+  0: Busbar
+  1: Pyro
+  2: Contactor
+  3: Sensor

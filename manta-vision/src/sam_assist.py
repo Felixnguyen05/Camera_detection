@@ -17,7 +17,8 @@ def main():
     """Prompt SAM 2 with ROI and append a reviewed polygon label."""
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--image',type=Path,required=True)
-    p.add_argument('--class-id',type=int,choices=[0,1],required=True)
+    from vision.classes import load_classes
+    p.add_argument('--class-id',type=int,choices=sorted(load_classes()),required=True)
     p.add_argument('--model',default='sam2.1_t.pt')
     p.add_argument('--device',default='auto')
     args=p.parse_args()

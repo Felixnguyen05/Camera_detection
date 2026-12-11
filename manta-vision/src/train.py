@@ -23,6 +23,7 @@ def main():
     args=p.parse_args()
     if args.epochs<1 or args.batch<1:p.error('epochs and batch must be positive')
     from audit_dataset import audit
+    from vision.classes import load_classes
     if not audit(ROOT/'dataset'):
         raise SystemExit('Fix dataset problems before training')
     from ultralytics import YOLO
@@ -35,7 +36,7 @@ def main():
     # Absolute path independent of current working directory, Windows friendly.
     data={'path':(ROOT/'dataset').resolve().as_posix(),
           'train':'images/train', 'val':'images/val',
-          'names':{0:'Speaker',1:'Electronic Module'}}
+          'names':load_classes()}
     yaml_path.write_text(yaml.safe_dump(data,sort_keys=False),encoding='utf-8')
     print('[TRAIN] device:',device,'| model:',args.model,'| data:',yaml_path)
     model=YOLO(args.model)

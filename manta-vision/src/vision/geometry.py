@@ -53,14 +53,14 @@ def mask_geometry(mask: np.ndarray, *, min_pixels: int = 80,
         always true for pure PCA. Outer contour follows the segmented silhouette.
         Internal holes only exist when the mask itself excludes these pixels.
     """
-    fg = np.asarray(mask) > 0.5
+    fg = np.asarray(mask) > 0.5 # Select object pixels (A pixel belongs to an object if its value > 0.5)
     if fg.ndim != 2:
         raise ValueError('Expected a 2-D single-instance mask')
     area = int(fg.sum())
-    if area < min_pixels:
+    if area < min_pixels: # n = number of pixels; if n < 80, discard (noise)atan2
         return None
     binary = np.ascontiguousarray(fg.astype(np.uint8) * 255)
-    contours, hierarchy = cv2.findContours(binary, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    contours, hierarchy = cv2.findContours(binary, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE) # Detect edges in the white region and retain the contour with the largest area
     if not contours:
         return None
     # Dominant connected region represents the detected instance.
@@ -77,6 +77,9 @@ def mask_geometry(mask: np.ndarray, *, min_pixels: int = 80,
     covariance = samples.T @ samples / float(area)
     eigvals, eigvecs = np.linalg.eigh(covariance)
     major = eigvecs[:, int(np.argmax(eigvals))]
+    minor = np.array([-major[1], major[0]])
+    # How far the part reaches along each axis from the centroid (for drawing/QA).
+    along, across = samples @ major, samples @ minor
     angle = float(np.degrees(np.arctan2(major[1], major[0])) % 180.0)
     major_val = float(eigvals.max())
     minor_val = float(eigvals.min())
@@ -102,6 +105,9 @@ def mask_geometry(mask: np.ndarray, *, min_pixels: int = 80,
         'direction_ambiguous': True,
         'axis_reliable': axis_reliable,
         'axis_variance_ratio': round(float(ratio), 3),
+        'axis_eigenvalues': [round(major_val, 2), round(minor_val, 2)],
+        'axis_extent_px': [round(float(along.min()), 1), round(float(along.max()), 1)],
+        'minor_extent_px': [round(float(across.min()), 1), round(float(across.max()), 1)],
         'area_px': area,
         'bbox_xyxy_px': [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1],
         'outer_contour_px': _compact_points(outer, contour_limit),

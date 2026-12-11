@@ -1,6 +1,9 @@
 {
   "classes": [
-    {"class_id": 0, "name": "Speaker", "orientation_reference": "long mounting-tab axis; 180-degree ambiguity"},
-    {"class_id": 1, "name": "Electronic Module", "orientation_reference": "principal shape axis; confirm actual pick direction"}
+    {"class_id": 0, "name": "Busbar", "orientation_reference": "principal axis of the bent metal strip; 180-degree ambiguity, ends differ (hook shapes)"},
+    {"class_id": 1, "name": "Pyro", "orientation_reference": "principal shape axis; confirm pick direction"},
+    {"class_id": 2, "name": "Contactor", "orientation_reference": "principal shape axis; confirm pick direction"},
+    {"class_id": 3, "name": "Sensor", "orientation_reference": "principal shape axis; confirm pick direction"},
+    {"class_id": 4, "name": "Break Resistor", "orientation_reference": "principal shape axis along the longest dimension of the resistor body; distinguish the terminal/connection side from the opposite side to determine the correct pick orientation"}
   ]
 }
